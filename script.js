@@ -1139,7 +1139,17 @@
   // Ponte usada por outras partes do app (persistence.js e futuras abas).
   window.PlinqPlayer = {
     pause() {
-      pauseAudio();
+      if (isPlaying) pauseAudio();
+    },
+
+    // Devolve os controles da tela de bloqueio ao player local (usado pela
+    // aba Rádios quando a rádio para).
+    restoreMediaSession() {
+      setupMediaSession();
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+        if (currentIndex >= 0 && tracks[currentIndex]) updateMediaSessionMetadata(tracks[currentIndex]);
+      }
     },
 
     // Usado pelo persistence.js para adicionar arquivos vindos de

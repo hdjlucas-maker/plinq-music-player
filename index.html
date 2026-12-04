@@ -28,7 +28,12 @@
     </div>
   </div>
 
-  <div class="tab-panel active" id="tab-player">
+  <div class="main-tabs" role="tablist" aria-label="Seções do Plinq">
+    <button class="main-tab active" id="tab-btn-player" type="button" role="tab" aria-selected="true" aria-controls="tab-player" data-tab="player">Minhas músicas</button>
+    <button class="main-tab" id="tab-btn-radios" type="button" role="tab" aria-selected="false" aria-controls="tab-radios" data-tab="radios">Rádios</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-player" role="tabpanel" aria-labelledby="tab-btn-player">
   <div class="player-main">
   <div class="lcd">
     <div class="track-name empty" id="track-name">Nenhuma música carregada</div>
@@ -156,6 +161,22 @@
   </div>
   </div><!-- /tab-player -->
 
+  <div class="tab-panel" id="tab-radios" role="tabpanel" aria-labelledby="tab-btn-radios">
+    <div class="radios-section">
+      <header class="radios-header">
+        <h2>Rádios do Rio</h2>
+        <p>Ao vivo, direto da transmissão oficial de cada rádio. Os comerciais são das próprias rádios.</p>
+      </header>
+      <div class="radio-now hidden" id="radio-now" aria-live="polite">
+        <span class="radio-now-dot" aria-hidden="true"></span>
+        <span id="radio-now-label">Tocando</span>
+      </div>
+      <ul class="radio-list" id="radio-list" aria-label="Rádios"></ul>
+      <p class="radios-status" id="radios-status" role="status" aria-live="polite"></p>
+      <p class="radios-note">Endereços das transmissões via catálogo aberto <a href="https://www.radio-browser.info/" target="_blank" rel="noopener noreferrer">Radio Browser</a>. O Plinq não grava nem retransmite o áudio.</p>
+    </div>
+  </div><!-- /tab-radios -->
+
   <div class="footer-section">
     <div class="footer-note">
       Ouça as músicas do seu dispositivo e as rádios do Rio.
@@ -179,9 +200,11 @@
 
 <audio id="audio-el" preload="metadata"></audio>
 <audio id="audio-el-2" preload="none"></audio>
+<audio id="radio-el" preload="none"></audio>
 
 <script src="script.js"></script>
 <script src="persistence.js" defer></script>
+<script src="radios.js"></script>
 <script src="pwa.js"></script>
 
 </body>
