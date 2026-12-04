@@ -36,7 +36,7 @@ Atualizado em 04/12/2026. Este arquivo registra a direção do produto, o estado
 1. **Segurança e publicação:** confirmar a exposição documentada, mover a raiz pública para os assets finais, bloquear arquivos internos e rotacionar credenciais comprometidas. Ver checklist em `SECURITY.md`.
 2. **PWA multiplataforma:** verificar instalação, shell offline, ausência de cache de API/áudio, aviso de atualização e comportamento em navegadores-alvo.
 3. **Qualidade:** ampliar testes automatizados para playlist, áudio, persistência e falhas; executar `npm test` e `npm run smoke` quando Chrome estiver disponível.
-4. **Pendências:** travamento ao receber notificação (#4, testar no Android) e retorno dos usuários/prova social com notificação ao titular.
+4. **Pendência:** retorno dos usuários/prova social com notificação ao titular (ainda a combinar). O domínio `plinq.orderly.tec.br` aponta para o Cloudflare Pages e atualiza a cada merge no `main`.
 
 ## Regras de trabalho para a IA
 
