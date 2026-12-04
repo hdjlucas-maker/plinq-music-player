@@ -167,11 +167,37 @@
       });
 
       dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+      // Notificações e chamadas pegam o foco de áudio e o navegador suspende
+      // o AudioContext ("suspended"/"interrupted"). Sem religar, o <audio>
+      // continua "tocando" mudo, parecendo travado (issue #4).
+      audioCtx.addEventListener('statechange', onAudioContextStateChange);
     } catch (e) {
       // Visualizer/Web Audio unsupported, fail silently — playback still
       // works through the plain <audio> element, just without crossfade.
     }
   }
+
+  let resumeTimer = null;
+
+  function resumeAudioContextIfNeeded() {
+    if (!audioCtx || audioCtx.state === 'running' || audioCtx.state === 'closed') return;
+    audioCtx.resume().catch(() => {});
+  }
+
+  function onAudioContextStateChange() {
+    if (!isPlaying || !audioCtx || audioCtx.state === 'running') return;
+    // Pequena espera para a notificação terminar de tocar antes de religar.
+    clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(resumeAudioContextIfNeeded, 400);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !isPlaying) return;
+    resumeAudioContextIfNeeded();
+    // O sistema pode ter pausado o <audio> sem o app perceber: sincroniza.
+    if (getActive().paused) setPlayingState(false);
+  });
 
   function animateVisualizer() {
     if (!analyser) return;
@@ -1028,7 +1054,11 @@
     maybePrepareNext(el);
   }
 
-  function onPlay(e) { if (e.currentTarget === getActive()) setPlayingState(true); }
+  function onPlay(e) {
+    if (e.currentTarget !== getActive()) return;
+    resumeAudioContextIfNeeded();
+    setPlayingState(true);
+  }
   function onPause(e) {
     if (e.currentTarget === getActive()) setPlayingState(false);
   }
@@ -1102,8 +1132,15 @@
 
   function setupMediaSession() {
     if (!('mediaSession' in navigator)) return;
-    navigator.mediaSession.setActionHandler('play', () => playBtn.click());
-    navigator.mediaSession.setActionHandler('pause', () => playBtn.click());
+    // play sempre toca e pause sempre pausa: alternar (click) podia inverter
+    // o estado quando o sistema já tinha pausado/retomado o áudio sozinho.
+    navigator.mediaSession.setActionHandler('play', () => {
+      if (isPlaying) resumeAudioContextIfNeeded();
+      else playAudio();
+    });
+    navigator.mediaSession.setActionHandler('pause', () => {
+      if (isPlaying) pauseAudio();
+    });
     navigator.mediaSession.setActionHandler('previoustrack', () => prevBtn.click());
     navigator.mediaSession.setActionHandler('nexttrack', () => nextBtn.click());
     navigator.mediaSession.setActionHandler('seekto', (details) => {
