@@ -50,3 +50,17 @@ Atualizado em 27/10/2026. Este arquivo registra a direção do produto, o estado
 npm test
 npm run smoke
 ```
+
+## Agent skills
+
+### Issue tracker
+
+As issues ficam no GitHub Issues deste repositório (via `gh` CLI). Ver `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Usa os 5 rótulos padrão: needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix. Ver `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: um `CONTEXT.md` + `docs/adr/` na raiz. Ver `docs/agents/domain.md`.
