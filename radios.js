@@ -16,10 +16,11 @@
 
   const STATIONS = [
     { id: 'jbfm', name: 'JB FM', freq: '99,9', site: 'https://jb.fm/', search: 'JB FM', match: /\bjb\s*fm\b/i, color: '#e8b04b' },
-    { id: 'mixrio', name: 'Mix Rio FM', freq: '102,1', site: 'https://mixriofm.com.br/', search: 'Mix', match: /\bmix\b.*\brio\b|\brio\b.*\bmix\b/i, color: '#ff4f9a' },
-    // O catálogo só lista o endereço http da FM O Dia; o mesmo servidor oficial
-    // responde em https (conferido em 04/12/2026), usado como reserva.
-    { id: 'fmodia', name: 'FM O Dia', freq: '100,5', site: 'https://www.fmodia.com.br/', search: 'O Dia', match: /\bo\s*dia\b/i, color: '#ff8a3d', fallback: 'https://streaming.livespanel.com:20000/live' },
+    // Endereços oficiais fixos (stream): o catálogo só tem a versão http da
+    // Mix Rio e um servidor de outra praça da FM O Dia. Conferidos no Chrome
+    // em 04/12/2026 no player oficial de cada rádio (FM O Dia com região Rio).
+    { id: 'mixrio', name: 'Mix Rio FM', freq: '102,1', site: 'https://mixriofm.com.br/', color: '#ff4f9a', stream: 'https://playerservices.streamtheworld.com/api/livestream-redirect/MIXRIOAAC.aac' },
+    { id: 'fmodia', name: 'FM O Dia', freq: '100,5', site: 'https://www.fmodia.com.br/', color: '#ff8a3d', stream: 'https://streaming.livespanel.com:8016/fmodia' },
     { id: 'positividade', name: 'Positividade FM', freq: '104,5', site: 'https://positividade.fm/', search: 'Positividade', match: /positividade/i, color: '#5ad17a' },
     { id: 'tupi', name: 'Super Rádio Tupi', freq: '96,5', site: 'https://tupi.fm/', search: 'Tupi', match: /\btupi\b/i, color: '#4fa3ff' },
   ];
@@ -29,7 +30,7 @@
     'https://nl1.api.radio-browser.info',
     'https://at1.api.radio-browser.info',
   ];
-  const CACHE_KEY = 'plinq_radio_streams_v2';
+  const CACHE_KEY = 'plinq_radio_streams_v3';
   const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
   // ---- Abas -------------------------------------------------------------
@@ -112,11 +113,11 @@
     return best ? (isHttps(best.url_resolved) ? best.url_resolved : best.url) : null;
   }
 
-  // Endereço oficial conhecido entra quando o catálogo não traz um https.
+  // Rádios com endereço oficial fixo (stream) sempre usam esse endereço.
   function withFallbacks(found) {
     const merged = Object.assign({}, found);
     STATIONS.forEach((st) => {
-      if (!merged[st.id] && isHttps(st.fallback)) merged[st.id] = st.fallback;
+      if (isHttps(st.stream)) merged[st.id] = st.stream;
     });
     return merged;
   }
@@ -144,7 +145,8 @@
       return loading;
     }
     setStatus('Carregando rádios…');
-    loading = Promise.all(STATIONS.map((st) => resolveStation(st).then(
+    const toResolve = STATIONS.filter((st) => !isHttps(st.stream));
+    loading = Promise.all(toResolve.map((st) => resolveStation(st).then(
       (url) => [st.id, url],
       () => [st.id, null]
     ))).then((pairs) => {
@@ -154,7 +156,7 @@
       streams = found;
       if (Object.keys(fromCatalog).length) writeCache(fromCatalog);
       else loading = null; // permite tentar de novo ao reabrir a aba
-      setStatus(Object.keys(fromCatalog).length ? '' : 'Não foi possível carregar as rádios agora. Verifique a internet e tente de novo.');
+      setStatus(Object.keys(found).length ? '' : 'Não foi possível carregar as rádios agora. Verifique a internet e tente de novo.');
       render();
     });
     return loading;
