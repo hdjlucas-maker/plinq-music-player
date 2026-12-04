@@ -1136,7 +1136,7 @@
   renderPlaylist();
   progressWrap.setAttribute('aria-disabled', 'true');
 
-  // Bridge used by the online tab to pause local playback when starting a YouTube video.
+  // Ponte usada por outras partes do app (persistence.js e futuras abas).
   window.PlinqPlayer = {
     pause() {
       pauseAudio();

@@ -37,21 +37,6 @@ function startStaticServer() {
   const server = http.createServer((req, res) => {
     const requestUrl = new globalThis.URL(req.url || '/', URL);
     const urlPath = decodeURIComponent(requestUrl.pathname);
-    if (urlPath === '/api/youtube-search') {
-      res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-      });
-      res.end(JSON.stringify({
-        items: [{
-          id: 'abc123DEF_0',
-          title: 'Resultado de teste do YouTube',
-          channel: 'Canal de teste',
-          thumbnail: 'https://i.ytimg.com/vi/abc123DEF_0/mqdefault.jpg',
-        }],
-      }));
-      return;
-    }
     const rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
@@ -267,7 +252,6 @@ async function main() {
         state: worker ? worker.state : 'not registered',
         shellCached: paths.some(path => path.endsWith('/index.html'))
           && paths.some(path => path.endsWith('/script.js'))
-          && paths.some(path => path.endsWith('/discover.js'))
           && paths.some(path => path.endsWith('/privacy.html'))
           && paths.some(path => path.endsWith('/pwa-icon-192.png'))
           && paths.some(path => path.endsWith('/pwa-icon-512.png')),
@@ -392,25 +376,6 @@ async function main() {
     console.log('      timeline: ' + JSON.stringify(timeline));
     const evlog = await ev('window.__ev');
     console.log('      eventos: ' + JSON.stringify(evlog));
-
-    // --- T5: abas ---
-    await ev('document.getElementById("tab-btn-discover").click()');
-    await sleep(1200);
-    const discoverVisible = await ev('getComputedStyle(document.getElementById("tab-discover")).display !== "none"');
-    const searchVisible = await ev('getComputedStyle(document.getElementById("youtube-search-form")).display !== "none"');
-    ok('T5 busca online está disponível sem conta ou pagamento', discoverVisible && searchVisible);
-
-    await ev('document.getElementById("youtube-search-query").value = "rock brasileiro"; document.getElementById("youtube-search-form").requestSubmit()');
-    await sleep(300);
-    const resultTitle = await ev('document.querySelector("#youtube-results h3")?.textContent || ""');
-    ok('T6 busca online renderiza resultados', resultTitle === 'Resultado de teste do YouTube', resultTitle);
-    await ev('document.querySelector("#youtube-results button").click()');
-    const youtubeFrame = await ev('document.getElementById("youtube-player").getAttribute("src")');
-    ok('T6b seleção usa o player oficial com controles', youtubeFrame.includes('www.youtube.com/embed/abc123DEF_0')
-      && youtubeFrame.includes('controls=1'));
-    await ev('document.getElementById("tab-btn-player").click()');
-    const stoppedFrame = await ev('document.getElementById("youtube-player").hasAttribute("src")');
-    ok('T6c player YouTube para ao sair da aba', stoppedFrame === false);
 
     // --- T7: scroll/foco por teclado no progresso ---
     const progressAttrs = await ev(`(() => { const p = document.getElementById('progress-wrap'); return {

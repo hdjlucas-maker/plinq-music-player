@@ -493,133 +493,11 @@ body {
 .tab-panel { display: none; }
 .tab-panel.active { display: block; }
 
-.discover-content {
-  padding: 20px;
-}
-
-.youtube-header h2 {
-  margin: 0 0 8px;
-  color: var(--text-main);
-  font-size: 18px;
-}
-
-.youtube-header p,
-.youtube-search-status,
-.youtube-attribution,
 .file-picker-help {
+  margin: 8px 0 0;
   color: var(--text-mute);
   font-size: 12px;
   line-height: 1.5;
-}
-
-.youtube-search {
-  display: flex;
-  gap: 8px;
-  margin: 16px 0 8px;
-}
-
-.youtube-search input {
-  min-width: 0;
-  flex: 1;
-  min-height: 44px;
-  padding: 8px 12px;
-  color: var(--text-main);
-  background: var(--bg-panel-2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font: inherit;
-}
-
-.youtube-search .add-files-btn {
-  flex: 0 0 auto;
-}
-
-.youtube-search .add-files-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.youtube-search-status {
-  min-height: 1.5em;
-}
-
-.youtube-results {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.youtube-result {
-  min-width: 0;
-  padding: 10px;
-  background: var(--bg-panel-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.youtube-result img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 5px;
-}
-
-.youtube-result h3 {
-  margin: 10px 0 4px;
-  color: var(--text-main);
-  font-size: 13px;
-  line-height: 1.4;
-}
-
-.youtube-result > p {
-  margin: 0;
-  color: var(--text-mute);
-  font-size: 11px;
-}
-
-.youtube-result-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.youtube-result-actions .add-files-btn {
-  flex: 0 0 auto;
-}
-
-.youtube-result-actions a,
-.youtube-attribution a {
-  color: var(--accent);
-  font-size: 11px;
-}
-
-.youtube-player-wrap {
-  width: 100%;
-  max-width: 800px;
-  min-height: 200px;
-  margin: 20px auto 0;
-  aspect-ratio: 16 / 9;
-  background: #000;
-}
-
-.youtube-player-wrap iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 200px;
-  border: 0;
-}
-
-.youtube-attribution {
-  margin: 18px 0 0;
-}
-
-.file-picker-help {
-  margin: 8px 0 0;
 }
 
 .privacy-page {
@@ -644,10 +522,6 @@ body {
   color: var(--accent);
 }
 
-@media (max-width: 420px) {
-  .discover-content { padding: 16px 12px; }
-  .youtube-search .add-files-btn { padding-right: 10px; padding-left: 10px; }
-}
 
 /* Auth modal */
 .modal-overlay {

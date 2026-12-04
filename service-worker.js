@@ -1,4 +1,4 @@
-const CACHE_NAME = 'plinq-pwa-shell-v2';
+const CACHE_NAME = 'plinq-pwa-shell-v3';
 const SHELL_FILES = [
   './',
   './index.html',
@@ -7,7 +7,6 @@ const SHELL_FILES = [
   './style.css',
   './script.js',
   './persistence.js',
-  './discover.js',
   './pwa.js',
   './apple-touch-icon.png',
   './pwa-icon-192.png',

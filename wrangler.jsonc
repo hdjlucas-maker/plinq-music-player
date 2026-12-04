@@ -18,6 +18,5 @@
     }
   ],
 
-  // Configure YOUTUBE_API_KEY como Secret no Cloudflare Pages.
-  // Não grave chaves de API no repositório.
+  // Não grave chaves de API no repositório; use Secrets do Cloudflare Pages.
 }
