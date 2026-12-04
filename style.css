@@ -397,6 +397,13 @@ body {
 .eq-menu {
   padding: 14px 10px 10px;
   align-items: stretch;
+  /* O botão do EQ ocupa só 1/3 da linha; sem largura própria o painel
+     herdava ~120px e o overflow do .extra-menu cortava 2 das 5 bandas.
+     Centraliza o painel sobre o botão com largura suficiente. */
+  left: 50%;
+  right: auto;
+  width: min(260px, calc(100vw - 48px));
+  transform: translateX(-50%);
 }
 
 .eq-bands {
