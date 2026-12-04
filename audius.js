@@ -1,12 +1,13 @@
 // ==========================================================
-// Plinq - Descobrir (músicas em alta no Audius)
+// Plinq - Plinq Hits (aba "descobrir": músicas em alta no Audius)
 //
 // - A lista "em alta" é buscada só quando a aba Descobrir é aberta e fica
 //   guardada por 1h neste aparelho.
 // - Cada música só começa a carregar quando a pessoa aperta play; o áudio
 //   vem direto do Audius, num <audio> próprio (fora do Web Audio, então o
 //   equalizador não se aplica aqui).
-// - Sempre mostra o nome do artista com link para o perfil no Audius.
+// - Sempre mostra o nome do artista (crédito exigido pelo Audius) e uma
+//   linha discreta "Fonte: Audius" no rodapé da aba (decisão do titular).
 // - Nada é baixado nem guardado pelo Plinq.
 // ==========================================================
 
@@ -63,8 +64,6 @@
       id: raw.id,
       title: String(raw.title),
       artist: String(raw.user.name || raw.user.handle || 'Artista'),
-      artistUrl: raw.user.handle ? 'https://audius.co/' + encodeURIComponent(raw.user.handle) : 'https://audius.co/',
-      trackUrl: typeof raw.permalink === 'string' ? 'https://audius.co' + raw.permalink : 'https://audius.co/',
       artwork: httpsOrEmpty(art['150x150'] || art['480x480']),
       duration: typeof raw.duration === 'number' ? raw.duration : 0,
     };
@@ -137,13 +136,7 @@
       const title = document.createElement('strong');
       title.textContent = t.title;
       const meta = document.createElement('span');
-      const artist = document.createElement('a');
-      artist.href = t.artistUrl;
-      artist.target = '_blank';
-      artist.rel = 'noopener noreferrer';
-      artist.textContent = t.artist;
-      meta.appendChild(artist);
-      if (t.duration) meta.appendChild(document.createTextNode(' · ' + formatTime(t.duration)));
+      meta.textContent = t.artist + (t.duration ? ' · ' + formatTime(t.duration) : '');
       info.append(title, meta);
 
       const btn = document.createElement('button');
@@ -175,7 +168,7 @@
     if (!('mediaSession' in navigator)) return;
     try {
       const artwork = t.artwork ? [{ src: t.artwork, sizes: '150x150', type: 'image/jpeg' }] : [];
-      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: 'Descobrir · Audius', artwork });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: 'Plinq Hits', artwork });
       navigator.mediaSession.setActionHandler('play', () => resume());
       navigator.mediaSession.setActionHandler('pause', () => audio.pause());
       navigator.mediaSession.setActionHandler('previoustrack', () => playIndex(currentIndex - 1));
