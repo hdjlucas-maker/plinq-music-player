@@ -53,7 +53,6 @@ Nunca escrever estes valores em código, README ou commit. Configurar no painel 
 | `AUTH_SECRET` | assina os tokens de sessão (HMAC-SHA256) | gerar novo (`openssl rand -hex 32`); invalida todas as sessões |
 | `PLINQ_OWNER_EMAIL` / `PLINQ_OWNER_PASSWORD` | login permanente do proprietário | trocar a senha; nunca reutilizar a do arquivo exposto |
 | `CPF_PEPPER` | pimenta no hash do CPF (HMAC) | gerar novo; hashes antigos continuam válidos |
-| `YOUTUBE_API_KEY` | busca online via YouTube Data API | revogar e gerar outra chave; restringir o uso à YouTube Data API v3 |
 | `PLINQ_OWNER_CREDENTIALS.txt` | arquivo local (ignorado pelo Git) | **apagar** após rotacionar |
 | `PLINQ_ANDROID_SIGNING.txt`, `*.jks`, `keystore.properties` | assinatura do antigo APK (aposentada) | nunca reutilizar; remover cópias expostas quando seguro |
 
@@ -69,7 +68,6 @@ Recomendação: tratar qualquer arquivo já exposto como **permanentemente compr
 - **CPF**: usado apenas para impedir vários trials. Guardado como hash — sem pepper em instalações antigas, com **HMAC-SHA256 + `CPF_PEPPER`** nas contas novas. Nunca em texto puro.
 - **CORS**: lista explícita de origens web em `functions/_middleware.js`. Nada de `*` nem origens de apps nativos.
 - **Proprietário**: identificado por Secrets; a comparação é feita em tempo constante e a conta nunca é criada pelo fluxo público de cadastro.
-- **Busca do YouTube**: a chave fica somente no Secret `YOUTUBE_API_KEY` do Cloudflare Pages; o endpoint aplica limite por IP e não cacheia resultados. Restrinja a chave à YouTube Data API v3.
 
 ### Limitações assumidas
 
@@ -87,9 +85,9 @@ Definidos em **`_headers`** (Cloudflare Pages):
 ```
 Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none';
   frame-ancestors 'none'; form-action 'self'; script-src 'self';
-  style-src 'self' 'unsafe-inline'; img-src 'self' data: https://i.ytimg.com;
+  style-src 'self' 'unsafe-inline'; img-src 'self' data:;
   media-src 'self' blob:; connect-src 'self';
-  font-src 'self'; frame-src https://www.youtube.com; upgrade-insecure-requests
+  font-src 'self'; frame-src 'none'; upgrade-insecure-requests
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
@@ -127,10 +125,9 @@ Confirme após cada deploy: `https://<dominio>/.git/` e `https://<dominio>/PLINQ
 - [ ] `AUTH_SECRET` rotacionado
 - [ ] `PLINQ_OWNER_PASSWORD` rotacionado
 - [ ] `CPF_PEPPER` definido
-- [ ] `YOUTUBE_API_KEY` configurada como Secret e restrita à YouTube Data API v3
 - [ ] Proxy `/api/` same-origin funcionando no domínio principal
 - [ ] `.git/` e `PLINQ_*.txt` respondendo 404
 - [ ] `npm test` verde
 - [ ] Teste manual: player local abre e toca **sem** login
-- [ ] Teste manual: busca gratuita e player oficial do YouTube funcionam no domínio publicado
+- [ ] Teste manual: player local e contador de curtidas funcionam no domínio publicado
 - [ ] `npm audit` sem vulnerabilidades críticas
