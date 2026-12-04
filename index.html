@@ -31,6 +31,7 @@
   <div class="main-tabs" role="tablist" aria-label="Seções do Plinq">
     <button class="main-tab active" id="tab-btn-player" type="button" role="tab" aria-selected="true" aria-controls="tab-player" data-tab="player">Minhas músicas</button>
     <button class="main-tab" id="tab-btn-radios" type="button" role="tab" aria-selected="false" aria-controls="tab-radios" data-tab="radios">Rádios</button>
+    <button class="main-tab" id="tab-btn-descobrir" type="button" role="tab" aria-selected="false" aria-controls="tab-descobrir" data-tab="descobrir">Plinq Hits</button>
   </div>
 
   <div class="tab-panel active" id="tab-player" role="tabpanel" aria-labelledby="tab-btn-player">
@@ -177,6 +178,22 @@
     </div>
   </div><!-- /tab-radios -->
 
+  <div class="tab-panel" id="tab-descobrir" role="tabpanel" aria-labelledby="tab-btn-descobrir">
+    <div class="radios-section">
+      <header class="radios-header">
+        <h2>Os hits independentes da semana</h2>
+        <p>Músicas completas de artistas independentes, grátis e sem anúncios.</p>
+      </header>
+      <div class="radio-now hidden" id="audius-now" aria-live="polite">
+        <span class="radio-now-dot" aria-hidden="true"></span>
+        <span id="audius-now-label">Tocando</span>
+      </div>
+      <ul class="audius-list" id="audius-list" aria-label="Músicas em alta"></ul>
+      <p class="radios-status" id="audius-status" role="status" aria-live="polite"></p>
+      <p class="radios-note">Fonte: Audius. O Plinq não baixa nem guarda as músicas.</p>
+    </div>
+  </div><!-- /tab-descobrir -->
+
   <div class="footer-section">
     <div class="footer-note">
       Ouça as músicas do seu dispositivo e as rádios do Rio.
@@ -201,10 +218,12 @@
 <audio id="audio-el" preload="metadata"></audio>
 <audio id="audio-el-2" preload="none"></audio>
 <audio id="radio-el" preload="none"></audio>
+<audio id="audius-el" preload="none"></audio>
 
 <script src="script.js"></script>
 <script src="persistence.js" defer></script>
 <script src="radios.js"></script>
+<script src="audius.js"></script>
 <script src="pwa.js"></script>
 
 </body>

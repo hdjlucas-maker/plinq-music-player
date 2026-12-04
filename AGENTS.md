@@ -6,7 +6,8 @@ Atualizado em 04/12/2026. Este arquivo registra a direção do produto, o estado
 
 - Plinq é um player **local-first**: tocar músicas escolhidas pelo usuário é grátis, funciona sem conta e não envia os arquivos de áudio ao servidor.
 - A busca do YouTube foi removida (decisão do titular, 12/2026): o app oficial do YouTube é melhor, não toca em segundo plano, a cota da API é baixa e os anúncios são obrigatórios. Não reintroduzir sem decisão explícita.
-- Aba Rádios: 5 rádios do Rio escolhidas pelo titular, stream oficial `https` resolvido no Radio Browser (cache 24h), `<audio>` separado fora do Web Audio (EQ não se aplica). Nunca gravar ou retransmitir. Próximo: aba Descobrir com Audius (#7), com crédito ao artista.
+- Aba Rádios: 5 rádios do Rio escolhidas pelo titular, stream oficial `https` resolvido no Radio Browser (cache 24h), `<audio>` separado fora do Web Audio (EQ não se aplica). Nunca gravar ou retransmitir.
+- Aba "Plinq Hits" (id interno `descobrir`): em alta no Audius (`api.audius.co`, sem chave, `app_name=Plinq`), cache 1h, `<audio>` próprio. Sempre mostrar o nome do artista; a fonte aparece só como "Fonte: Audius" discreto no rodapé da aba (decisão do titular). Se o Audius passar a exigir chave, usar uma Pages Function com Secret.
 - O Plinq é gratuito e não exige conta; a experiência de pagamento/trial foi removida.
 - Checkout e webhook de pagamento não existem mais; não apresentar preço, assinatura ou cadastro ao usuário.
 - Nunca colocar chaves no Git, HTML ou respostas; use Secrets do Cloudflare Pages.
@@ -17,7 +18,7 @@ Atualizado em 04/12/2026. Este arquivo registra a direção do produto, o estado
 
 ## Organização e fonte dos arquivos
 
-- Os arquivos web editáveis ficam na raiz: `index.html`, `style.css`, `script.js`, `persistence.js` e `radios.js` (abas e rádios).
+- Os arquivos web editáveis ficam na raiz: `index.html`, `style.css`, `script.js`, `persistence.js`, `radios.js` (abas e rádios) e `audius.js` (Plinq Hits).
 - O PWA usa `manifest.webmanifest`, `service-worker.js` e `pwa.js`. O service worker não deve armazenar respostas de `/api/` nem conteúdo de áudio.
 - `README.md` é a documentação para pessoas. `SECURITY.md` contém as medidas de contenção e rotação. Ambos são usados; não os remova como documentação obsoleta.
 
@@ -35,7 +36,7 @@ Atualizado em 04/12/2026. Este arquivo registra a direção do produto, o estado
 1. **Segurança e publicação:** confirmar a exposição documentada, mover a raiz pública para os assets finais, bloquear arquivos internos e rotacionar credenciais comprometidas. Ver checklist em `SECURITY.md`.
 2. **PWA multiplataforma:** verificar instalação, shell offline, ausência de cache de API/áudio, aviso de atualização e comportamento em navegadores-alvo.
 3. **Qualidade:** ampliar testes automatizados para playlist, áudio, persistência e falhas; executar `npm test` e `npm run smoke` quando Chrome estiver disponível.
-4. **Ouvir online:** aba Rádios (#6) e aba Descobrir com Audius (#7), sem bibliotecas novas e sem carregar nada antes de abrir a aba.
+4. **Pendências:** travamento ao receber notificação (#4, testar no Android) e retorno dos usuários/prova social com notificação ao titular.
 
 ## Regras de trabalho para a IA
 

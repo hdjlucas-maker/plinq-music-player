@@ -46,6 +46,7 @@ const cjsFiles = [
   'script.js',
   'persistence.js',
   'radios.js',
+  'audius.js',
   'pwa.js',
   'service-worker.js',
 ]

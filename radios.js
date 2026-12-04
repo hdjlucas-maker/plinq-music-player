@@ -34,7 +34,8 @@
 
   // ---- Abas -------------------------------------------------------------
   const tabButtons = Array.from(document.querySelectorAll('.main-tab'));
-  const panels = { player: document.getElementById('tab-player'), radios: document.getElementById('tab-radios') };
+  const panels = {};
+  tabButtons.forEach((btn) => { panels[btn.dataset.tab] = document.getElementById('tab-' + btn.dataset.tab); });
 
   function showTab(name) {
     tabButtons.forEach((btn) => {
@@ -46,6 +47,7 @@
       if (panels[key]) panels[key].classList.toggle('active', key === name);
     });
     if (name === 'radios') loadStreams();
+    window.dispatchEvent(new CustomEvent('plinq:tab', { detail: name }));
   }
 
   tabButtons.forEach((btn) => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
@@ -286,8 +288,8 @@
     render();
   });
 
-  // Música local começou: a rádio para e devolve os controles ao player.
-  ['audio-el', 'audio-el-2'].forEach((id) => {
+  // Música local ou do Descobrir começou: a rádio para e libera a conexão.
+  ['audio-el', 'audio-el-2', 'audius-el'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('play', () => { if (currentId) stop(true); });
   });
