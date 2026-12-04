@@ -51,6 +51,10 @@ async function main() {
       path.join(functionsDir, 'api', 'youtube-search.js'),
       path.join(tmp, 'api', 'youtube-search.js')
     );
+    fs.copyFileSync(
+      path.join(functionsDir, 'api', 'likes.js'),
+      path.join(tmp, 'api', 'likes.js')
+    );
 
     const load = (rel) => import(pathToFileURL(path.join(tmp, rel)).href);
 
@@ -349,6 +353,66 @@ async function main() {
       'fallback usa o primeiro X-Forwarded-For');
 
     // ------------------------------------------------------- Middleware -------
+    section('Curtidas — contador global');
+
+    const likes = await load('api/likes.js');
+    const makeD1 = () => {
+      const state = { table: false, total: null };
+      return {
+        state,
+        prepare(sql) {
+          return {
+            async run() {
+              if (/CREATE TABLE IF NOT EXISTS likes/.test(sql)) state.table = true;
+              return { success: true };
+            },
+            async first() {
+              if (!state.table) throw new Error('no such table: likes');
+              if (/^INSERT INTO likes/.test(sql)) {
+                state.total = state.total === null ? 1 : state.total + 1;
+                return { total: state.total };
+              }
+              if (/^SELECT total FROM likes/.test(sql)) {
+                return state.total === null ? null : { total: state.total };
+              }
+              throw new Error('sql inesperado');
+            },
+          };
+        },
+      };
+    };
+    const likeReq = (ip, method = 'POST') => new Request('https://example.test/api/likes', {
+      method,
+      headers: { 'CF-Connecting-IP': ip },
+    });
+
+    const envLikes = { PLINQ_BINDING: makeD1(), SUBSCRIPTIONS: makeKV() };
+    let likeRes = await likes.onRequestGet({ request: likeReq('10.1.0.1', 'GET'), env: envLikes });
+    ok(likeRes.status === 200 && (await likeRes.json()).total === 0, 'total começa em 0 e a tabela é criada sozinha');
+
+    likeRes = await likes.onRequestPost({ request: likeReq('10.1.0.1'), env: envLikes });
+    ok((await likeRes.json()).total === 1, 'primeira curtida vira 1');
+    for (let i = 0; i < 9; i++) await likes.onRequestPost({ request: likeReq('10.1.0.1'), env: envLikes });
+    likeRes = await likes.onRequestGet({ request: likeReq('10.1.0.2', 'GET'), env: envLikes });
+    ok((await likeRes.json()).total === 10, 'cliques repetidos da mesma pessoa contam todos');
+    ok(likeRes.headers.get('Cache-Control') === 'no-store', 'total não fica em cache');
+
+    const envFlood = { PLINQ_BINDING: makeD1(), SUBSCRIPTIONS: makeKV() };
+    let floodStatus = 200;
+    for (let i = 0; i < 61; i++) {
+      floodStatus = (await likes.onRequestPost({ request: likeReq('10.1.0.3'), env: envFlood })).status;
+    }
+    ok(floodStatus === 429, 'robô acima de 60 cliques/min no mesmo IP é freado');
+    ok(envFlood.PLINQ_BINDING.state.total === 60, 'cliques freados não são gravados');
+    ok((await likes.onRequestPost({ request: likeReq('10.1.0.4'), env: envFlood })).status === 200,
+      'outra pessoa continua curtindo normalmente');
+
+    ok((await likes.onRequestGet({ request: likeReq('10.1.0.1', 'GET'), env: {} })).status === 503,
+      'sem banco responde 503 sem quebrar');
+    const envD1Broken = { PLINQ_BINDING: { prepare() { throw new Error('d1 fora'); } } };
+    ok((await likes.onRequestPost({ request: likeReq('10.1.0.5'), env: envD1Broken })).status === 503,
+      'banco quebrado responde 503 sem vazar detalhes');
+
     section('Middleware — CORS, cache e rejeição de origem');
 
     const next = async () => new Response('ok', { status: 200, headers: { 'Content-Type': 'text/plain' } });

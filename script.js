@@ -1231,30 +1231,80 @@
 (function () {
   const likeBtn = document.getElementById('like-btn');
   const likeLabel = document.getElementById('like-label');
+  const likeTotal = document.getElementById('like-total');
   if (!likeBtn || !likeLabel) return;
 
-  const likeCounter = document.createElement('span');
-  likeCounter.id = 'like-counter';
-  likeCounter.className = 'like-counter-label';
-  if (likeBtn.parentNode) {
-    likeBtn.parentNode.appendChild(likeCounter);
+  let liked = false;
+
+  // Contador global (Cloudflare Pages Function + D1). Se a API falhar, o
+  // botão continua funcionando e o número só não aparece.
+  const isLocalDevelopment = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const likesApi = (isLocalDevelopment ? '' : 'https://plinq-music-player.pages.dev') + '/api/likes';
+
+  function showTotal(total) {
+    if (!likeTotal || typeof total !== 'number') return;
+    likeTotal.textContent = total.toLocaleString('pt-BR') + (total === 1 ? ' curtida' : ' curtidas');
   }
 
-  // Initialize like counter from IndexedDB
-  async function initLikeCounter() {
-    const count = await window.PlinqPlayer.getLikeCount();
-    const formatted = count.toLocaleString('pt-BR');
-    likeCounter.textContent = `${formatted}x`;
-    likeLabel.textContent = 'Curtir';
+  async function callLikes(method) {
+    try {
+      const response = await fetch(likesApi, { method, headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const data = await response.json();
+      showTotal(data.total);
+    } catch (e) {
+      /* sem conexão: mantém o número que já estava na tela */
+    }
   }
 
-  initLikeCounter();
+  function render(animate) {
+    likeBtn.classList.toggle('liked', liked);
+    likeBtn.setAttribute('aria-pressed', String(liked));
+    likeBtn.setAttribute('aria-label', liked ? 'Descurtir o Plinq neste aparelho' : 'Curtir o Plinq neste aparelho');
+    likeLabel.textContent = liked ? 'Curtido' : 'Curtir';
+    if (animate && liked) {
+      likeBtn.classList.remove('pop');
+      void likeBtn.offsetWidth; // reinicia a animação
+      likeBtn.classList.add('pop');
+    }
+  }
+
+  // persistence.js carrega com defer: só existe depois do parse do HTML.
+  function storage() {
+    const api = window.PlinqPlayer;
+    return api && typeof api.getLiked === 'function' ? api : null;
+  }
+
+  async function init() {
+    const api = storage();
+    if (!api) return;
+    try {
+      liked = await api.getLiked();
+    } catch (e) {
+      liked = false;
+    }
+    render(false);
+  }
 
   likeBtn.addEventListener('click', async () => {
-    const newCount = await window.PlinqPlayer.incrementLikeCount();
-    const formatted = newCount.toLocaleString('pt-BR');
-    likeCounter.textContent = `${formatted}x`;
-    likeLabel.textContent = 'Curtir';
+    liked = !liked;
+    render(true);
+    // Toda curtida soma no total online; descurtir não diminui.
+    if (liked) callLikes('POST');
+    const api = storage();
+    if (api) {
+      try { await api.setLiked(liked); } catch (e) { /* estado fica só na tela */ }
+    }
   });
+
+  likeBtn.addEventListener('animationend', () => likeBtn.classList.remove('pop'));
+
+  render(false);
+  callLikes('GET');
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
 // Sleep Timer code
