@@ -45,6 +45,7 @@ const esmFiles = walk(path.join(root, 'functions'));
 const cjsFiles = [
   'script.js',
   'persistence.js',
+  'radios.js',
   'pwa.js',
   'service-worker.js',
 ]

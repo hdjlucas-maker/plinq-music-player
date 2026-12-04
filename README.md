@@ -23,6 +23,7 @@
 - **Persistência local**: File System Access API + IndexedDB — guarda a pasta, posição de reprodução, volume, shuffle e repeat
 - **Media Session API** — controles na notificação e tela de bloqueio
 - **PWA instalável** — shell offline, cache sem arquivos de áudio, botão de instalação e aviso para aplicar atualizações
+- **Rádios do Rio** (JB FM, Mix Rio FM, FM O Dia, Positividade FM, Super Rádio Tupi): transmissão oficial ao vivo; endereços `https` obtidos no catálogo aberto Radio Browser ao abrir a aba e guardados por 24h
 - Layout responsivo (celular / tablet / desktop com 2 colunas)
 - Curtir com contador global (`/api/likes` + D1); se o usuário curtiu fica salvo só no aparelho
 
@@ -30,7 +31,8 @@
 
 1. Abra o site publicado e clique em **“Adicionar músicas”** ou **“Adicionar pasta”**. No celular, selecione várias faixas em “Adicionar músicas”; escolher pastas depende do navegador.
 2. Toque nas faixas da playlist. Pronto — funciona sem conta.
-3. Para instalar, use **“Instalar app”** no topo. No iPhone/iPad, abra no Safari e use **Compartilhar → Adicionar à Tela de Início**.
+3. Para ouvir rádio, abra a aba **“Rádios”** e toque no play da rádio. A música local para sozinha; tocar uma música local também para a rádio.
+4. Para instalar, use **“Instalar app”** no topo. No iPhone/iPad, abra no Safari e use **Compartilhar → Adicionar à Tela de Início**.
 
 > A URL do repositório no GitHub mostra o código-fonte, não é o aplicativo. Abra o site publicado em [plinq-music-player.pages.dev](https://plinq-music-player.pages.dev/). O PWA exige uma origem HTTPS.
 
@@ -44,6 +46,7 @@ plinq/
 ├── style.css             toda a visualização
 ├── script.js             motor do player (playlist, crossfade, EQ, sleep, Media Session)
 ├── persistence.js        FSA + IndexedDB (estado entre sessões)
+├── radios.js             abas e Rádios do Rio (stream oficial, sem gravar)
 ├── pwa.js                registro do service worker e aplicação segura de atualizações
 ├── service-worker.js     shell offline (não armazena API nem arquivos de áudio)
 ├── manifest.webmanifest  metadados de instalação PWA

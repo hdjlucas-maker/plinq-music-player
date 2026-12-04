@@ -86,7 +86,8 @@ Definidos em **`_headers`** (Cloudflare Pages):
 Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none';
   frame-ancestors 'none'; form-action 'self'; script-src 'self';
   style-src 'self' 'unsafe-inline'; img-src 'self' data:;
-  media-src 'self' blob:; connect-src 'self';
+  media-src 'self' blob: https:; connect-src 'self' https://plinq-music-player.pages.dev
+    https://de1.api.radio-browser.info https://nl1.api.radio-browser.info https://at1.api.radio-browser.info;
   font-src 'self'; frame-src 'none'; upgrade-insecure-requests
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff

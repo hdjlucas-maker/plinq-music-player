@@ -6,7 +6,7 @@ Atualizado em 04/12/2026. Este arquivo registra a direção do produto, o estado
 
 - Plinq é um player **local-first**: tocar músicas escolhidas pelo usuário é grátis, funciona sem conta e não envia os arquivos de áudio ao servidor.
 - A busca do YouTube foi removida (decisão do titular, 12/2026): o app oficial do YouTube é melhor, não toca em segundo plano, a cota da API é baixa e os anúncios são obrigatórios. Não reintroduzir sem decisão explícita.
-- "Ouvir Online" vira rádios do Rio (streams oficiais, nunca gravar ou retransmitir) e músicas em alta do Audius (crédito ao artista). Ver issues #6 e #7.
+- Aba Rádios: 5 rádios do Rio escolhidas pelo titular, stream oficial `https` resolvido no Radio Browser (cache 24h), `<audio>` separado fora do Web Audio (EQ não se aplica). Nunca gravar ou retransmitir. Próximo: aba Descobrir com Audius (#7), com crédito ao artista.
 - O Plinq é gratuito e não exige conta; a experiência de pagamento/trial foi removida.
 - Checkout e webhook de pagamento não existem mais; não apresentar preço, assinatura ou cadastro ao usuário.
 - Nunca colocar chaves no Git, HTML ou respostas; use Secrets do Cloudflare Pages.
@@ -17,7 +17,7 @@ Atualizado em 04/12/2026. Este arquivo registra a direção do produto, o estado
 
 ## Organização e fonte dos arquivos
 
-- Os arquivos web editáveis ficam na raiz: `index.html`, `style.css`, `script.js` e `persistence.js`.
+- Os arquivos web editáveis ficam na raiz: `index.html`, `style.css`, `script.js`, `persistence.js` e `radios.js` (abas e rádios).
 - O PWA usa `manifest.webmanifest`, `service-worker.js` e `pwa.js`. O service worker não deve armazenar respostas de `/api/` nem conteúdo de áudio.
 - `README.md` é a documentação para pessoas. `SECURITY.md` contém as medidas de contenção e rotação. Ambos são usados; não os remova como documentação obsoleta.
 
