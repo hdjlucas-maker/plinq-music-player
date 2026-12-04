@@ -1233,28 +1233,53 @@
   const likeLabel = document.getElementById('like-label');
   if (!likeBtn || !likeLabel) return;
 
-  const likeCounter = document.createElement('span');
-  likeCounter.id = 'like-counter';
-  likeCounter.className = 'like-counter-label';
-  if (likeBtn.parentNode) {
-    likeBtn.parentNode.appendChild(likeCounter);
+  let liked = false;
+
+  function render(animate) {
+    likeBtn.classList.toggle('liked', liked);
+    likeBtn.setAttribute('aria-pressed', String(liked));
+    likeBtn.setAttribute('aria-label', liked ? 'Descurtir o Plinq neste aparelho' : 'Curtir o Plinq neste aparelho');
+    likeLabel.textContent = liked ? 'Curtido' : 'Curtir';
+    if (animate && liked) {
+      likeBtn.classList.remove('pop');
+      void likeBtn.offsetWidth; // reinicia a animação
+      likeBtn.classList.add('pop');
+    }
   }
 
-  // Initialize like counter from IndexedDB
-  async function initLikeCounter() {
-    const count = await window.PlinqPlayer.getLikeCount();
-    const formatted = count.toLocaleString('pt-BR');
-    likeCounter.textContent = `${formatted}x`;
-    likeLabel.textContent = 'Curtir';
+  // persistence.js carrega com defer: só existe depois do parse do HTML.
+  function storage() {
+    const api = window.PlinqPlayer;
+    return api && typeof api.getLiked === 'function' ? api : null;
   }
 
-  initLikeCounter();
+  async function init() {
+    const api = storage();
+    if (!api) return;
+    try {
+      liked = await api.getLiked();
+    } catch (e) {
+      liked = false;
+    }
+    render(false);
+  }
 
   likeBtn.addEventListener('click', async () => {
-    const newCount = await window.PlinqPlayer.incrementLikeCount();
-    const formatted = newCount.toLocaleString('pt-BR');
-    likeCounter.textContent = `${formatted}x`;
-    likeLabel.textContent = 'Curtir';
+    liked = !liked;
+    render(true);
+    const api = storage();
+    if (api) {
+      try { await api.setLiked(liked); } catch (e) { /* estado fica só na tela */ }
+    }
   });
+
+  likeBtn.addEventListener('animationend', () => likeBtn.classList.remove('pop'));
+
+  render(false);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
 // Sleep Timer code

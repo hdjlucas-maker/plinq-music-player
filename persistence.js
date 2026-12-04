@@ -212,31 +212,23 @@
     });
   }
 
-  // ---- Like counter ----
-  // Registra cada clique em "curtir". O contador acumula sempre.
-  // Nunca remove votos anteriores - apenas incrementa.
-  const LIKE_STORE = 'likeCount';
+  // ---- Curtir ----
+  // Estado ligado/desligado salvo só neste aparelho. Instalações antigas
+  // guardavam um contador ("likeCount"); se ele existir e for maior que 0,
+  // o app começa como curtido.
+  const LIKED_KEY = 'liked';
+  const OLD_LIKE_COUNT_KEY = 'likeCount';
 
-  async function idbGetLikeCount() {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, 'readonly');
-      const req = tx.objectStore(STORE).get(LIKE_STORE);
-      req.onsuccess = () => resolve(req.result !== undefined ? req.result : 0);
-      req.onerror = () => reject(req.error);
-    });
+  async function getLiked() {
+    const liked = await idbGet(LIKED_KEY);
+    if (typeof liked === 'boolean') return liked;
+    const oldCount = await idbGet(OLD_LIKE_COUNT_KEY);
+    return typeof oldCount === 'number' && oldCount > 0;
   }
 
-  async function idbIncrementLikeCount() {
-    const current = await idbGetLikeCount();
-    const newCount = current + 1;
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE, 'readwrite');
-      tx.objectStore(STORE).put(newCount, LIKE_STORE);
-      tx.oncomplete = () => resolve(newCount);
-      tx.onerror = () => reject(tx.error);
-    });
+  async function setLiked(value) {
+    await idbSet(LIKED_KEY, Boolean(value));
+    return Boolean(value);
   }
 
   // ---- Initialization ----
@@ -246,12 +238,12 @@
     setTimeout(tryRestore, 300);
   }
 
-  // Expose like counter functions via window.PlinqPlayer
+  // Expõe o estado de curtida via window.PlinqPlayer
   if (window.PlinqPlayer === undefined) {
     window.PlinqPlayer = {};
   }
-  window.PlinqPlayer.getLikeCount = idbGetLikeCount;
-  window.PlinqPlayer.incrementLikeCount = idbIncrementLikeCount;
+  window.PlinqPlayer.getLiked = getLiked;
+  window.PlinqPlayer.setLiked = setLiked;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
