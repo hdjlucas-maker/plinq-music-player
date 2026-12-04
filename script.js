@@ -1231,9 +1231,31 @@
 (function () {
   const likeBtn = document.getElementById('like-btn');
   const likeLabel = document.getElementById('like-label');
+  const likeTotal = document.getElementById('like-total');
   if (!likeBtn || !likeLabel) return;
 
   let liked = false;
+
+  // Contador global (Cloudflare Pages Function + D1). Se a API falhar, o
+  // botão continua funcionando e o número só não aparece.
+  const isLocalDevelopment = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const likesApi = (isLocalDevelopment ? '' : 'https://plinq-music-player.pages.dev') + '/api/likes';
+
+  function showTotal(total) {
+    if (!likeTotal || typeof total !== 'number') return;
+    likeTotal.textContent = total.toLocaleString('pt-BR') + (total === 1 ? ' curtida' : ' curtidas');
+  }
+
+  async function callLikes(method) {
+    try {
+      const response = await fetch(likesApi, { method, headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const data = await response.json();
+      showTotal(data.total);
+    } catch (e) {
+      /* sem conexão: mantém o número que já estava na tela */
+    }
+  }
 
   function render(animate) {
     likeBtn.classList.toggle('liked', liked);
@@ -1267,6 +1289,8 @@
   likeBtn.addEventListener('click', async () => {
     liked = !liked;
     render(true);
+    // Toda curtida soma no total online; descurtir não diminui.
+    if (liked) callLikes('POST');
     const api = storage();
     if (api) {
       try { await api.setLiked(liked); } catch (e) { /* estado fica só na tela */ }
@@ -1276,6 +1300,7 @@
   likeBtn.addEventListener('animationend', () => likeBtn.classList.remove('pop'));
 
   render(false);
+  callLikes('GET');
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {
