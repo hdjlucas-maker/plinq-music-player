@@ -126,6 +126,7 @@
         img.loading = 'lazy';
         img.decoding = 'async';
         img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => { cover.textContent = String(i + 1); }, { once: true });
         cover.appendChild(img);
       } else {
         cover.textContent = String(i + 1);
